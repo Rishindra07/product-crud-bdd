@@ -31,6 +31,7 @@ HTTP_201_CREATED = 201
 HTTP_204_NO_CONTENT = 204
 
 @given('the following products')
+@given('the following products')
 def step_impl(context):
     """ Delete all Products and load new ones """
     #
@@ -44,9 +45,15 @@ def step_impl(context):
         assert(context.resp.status_code == HTTP_204_NO_CONTENT)
 
     #
-    # load the database with new products
+    # Load the database with new products from the table
     #
     for row in context.table:
-        #
-        # ADD YOUR CODE HERE TO CREATE PRODUCTS VIA THE REST API
-        #
+        product_data = {
+            "name": row['name'],
+            "description": row['description'],
+            "price": float(row['price']),
+            "available": row['available'].lower() in ['true', '1', 'yes'],
+            "category": row['category']
+        }
+        context.resp = requests.post(rest_endpoint, json=product_data)
+        assert context.resp.status_code == HTTP_201_CREATED
